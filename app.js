@@ -42,18 +42,18 @@ function hiss() { // the match
 let bits = [];
 function spawn(dt, activity) {
   if (!activity) return;
-  for (const s of engine.hotSpots(Math.min(9, Math.ceil(activity / 220)))) {
-    if (Math.random() > dt * 14) continue;
-    const ash = s.age > .9 && Math.random() < .55;
-    bits.push({ ash, x: s.x * W, y: s.y * H, vx: (Math.random() - .5) * 90, vy: ash ? -30 - Math.random() * 120 : -160 - Math.random() * 380, life: 0, max: ash ? 2.4 + Math.random() * 2.6 : .7 + Math.random() * 1.5, r: ash ? 4 + Math.random() * 13 : 1.8 + Math.random() * 3.4, a: Math.random() * TAU, spin: (Math.random() - .5) * 6, shape: [0, 1, 2, 3, 4].map(() => .5 + Math.random() * .7) });
+  for (const s of engine.hotSpots(Math.min(5, Math.ceil(activity / 320)))) {
+    if (Math.random() > dt * 4) continue;
+    const ash = s.age > .3 && Math.random() < .75;
+    bits.push({ ash, x: s.x * W, y: s.y * H, vx: (Math.random() - .5) * 90, vy: ash ? 20 + Math.random() * 90 : -160 - Math.random() * 380, life: 0, max: ash ? 2.4 + Math.random() * 2.6 : .7 + Math.random() * 1.5, r: ash ? 3 + Math.random() * 6 : 1.2 + Math.random() * 2, a: Math.random() * TAU, spin: (Math.random() - .5) * 6, shape: [0, 1, 2, 3, 4].map(() => .5 + Math.random() * .7) });
   }
   if (bits.length > 520) bits.splice(0, bits.length - 520);
 }
 function drawBits(dt, time) {
   bits = bits.filter(b => (b.life += dt) < b.max);
   for (const b of bits) {
-    const sway = Math.sin(time * 2.2 + b.a) * (b.ash ? 70 : 130);
-    b.vy += (b.ash ? 46 : 55) * dt; b.x += (b.vx + sway) * dt; b.y += b.vy * dt; b.a += b.spin * dt;
+    const sway = Math.sin(time * 2.2 + b.a) * (b.ash ? 34 : 90);
+    b.vy += (b.ash ? 190 : 55) * dt; b.x += (b.vx + sway) * dt; b.y += b.vy * dt; b.a += b.spin * dt;
     const k = b.life / b.max;
     if (b.ash) { // a flake of paper, still glowing at first
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.scale(1, .35 + .65 * Math.abs(Math.cos(b.a * 1.7)));

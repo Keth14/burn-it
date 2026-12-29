@@ -44,7 +44,7 @@ const Fire = (() => { try {
   }
   let dirty = true, carry = 0;
   function step(dt) {
-    carry = Math.min(.5, carry + dt * 1.9); // burn clock: a whole page in about a reel-length
+    carry = Math.min(.5, carry + dt * 1.7); // burn clock: slow enough to watch the edge travel
     while (carry >= 1 / 60) {
       carry -= 1 / 60;
       const n = lit.length, spread = 1 / 60 * 17;
@@ -53,8 +53,8 @@ const Fire = (() => { try {
         if (age[i] < .06 || age[i] > 1.5) continue;
         const x = i % gw, y = i / gw | 0;
         // flames lick upward, so it climbs faster than it creeps down
-        if (y > 0) warm(i - gw, spread * 2.1);
-        if (y < gh - 1) warm(i + gw, spread * .55);
+        if (y > 0) warm(i - gw, spread * 1.45);
+        if (y < gh - 1) warm(i + gw, spread * .85);
         if (x > 0) warm(i - 1, spread);
         if (x < gw - 1) warm(i + 1, spread);
         if (y > 0 && x > 0) warm(i - gw - 1, spread);
@@ -95,7 +95,7 @@ const Fire = (() => { try {
       col+=vec3(.012)*(fbm(q*vec2(9.,90.))-.5);
       vec2 d=max(abs(q-box.xy-box.zw*.5-vec2(.012,.012))-box.zw*.5,0.);
       col*=1.-.65*left*exp(-length(d*vec2(1.,1.78))*38.);
-      col+=vec3(.42,.15,.03)*glow*exp(-length((q-box.xy-box.zw*.5)*vec2(1.,1.3))*3.2);
+      col+=vec3(.50,.27,.10)*glow*(.25+exp(-length((q-box.xy-box.zw*.5)*vec2(1.,1.3))*2.2));
       gl_FragColor=vec4(col+(hash(q*913.)-.5)/160.,1.);
     }`;
 
@@ -123,7 +123,8 @@ const Fire = (() => { try {
       vec4 b=texture2D(burn,clamp(uv+jit,0.,1.));
       float a=b.r*${LIFE.toFixed(1)}, warm=b.g;
       float frag=fbm(p*120.);
-      if(a>1.5+frag*.9) discard;
+      float gone=.26+.62*fbm(p*48.+7.)+.2*frag;
+      if(a>gone) discard;
       vec3 col=texture2D(face,uv).rgb;
       // paper catches the light from the upper left
       vec3 L=normalize(vec3(-.35,.5,.8));
@@ -132,19 +133,19 @@ const Fire = (() => { try {
       col*=mix(vec3(1.),vec3(1.02,.90,.78),glow);
       // scorch runs ahead of the flame
       float s=clamp(warm*1.25+smoothstep(0.,.06,a),0.,1.);
-      col=mix(col,col*vec3(.62,.40,.20),smoothstep(.08,.55,s));
-      col=mix(col,vec3(.16,.07,.02),smoothstep(.5,1.,s)*(.75+.25*frag));
+      col=mix(col,col*vec3(.80,.58,.36),smoothstep(.45,.95,s));
+      col=mix(col,vec3(.24,.11,.03),smoothstep(.86,1.,s)*(.7+.3*frag));
       if(a>.001){
         float flick=.75+.25*noise(p*40.+time*9.);
         vec3 char_=vec3(.022,.016,.014)+vec3(.05,.045,.045)*smoothstep(.55,.9,fbm(p*55.));
-        col=mix(col,char_,smoothstep(.02,.45,a));
-        // the glowing rim
-        float rim=smoothstep(0.,.07,a)*(1.-smoothstep(.12,.55,a));
-        col+=vec3(1.6,.55,.08)*rim*flick*(.55+.9*fbm(p*90.-time*1.5));
-        // sparks left crawling in the char
-        float ember=smoothstep(.72,.9,fbm(p*95.+vec2(0.,time*.6)))*(1.-smoothstep(.6,2.2,a));
-        col+=vec3(1.4,.36,.03)*ember*flick;
-        col+=vec3(.9,.25,.02)*smoothstep(1.25+frag*.9,1.5+frag*.9,a)*flick;
+        col=mix(col,char_,smoothstep(.07,.2,a));
+        // a thin white-hot line, orange behind it, a breath of blue at the very front
+        float rim=smoothstep(0.,.03,a)*(1.-smoothstep(.07,.17,a));
+        col+=vec3(1.7,.72,.14)*rim*flick*(.35+1.2*fbm(p*42.-time*1.1));
+        col+=vec3(.10,.07,.55)*smoothstep(0.,.008,a)*(1.-smoothstep(.012,.035,a))*smoothstep(.45,.7,fbm(p*18.));
+        // red specks still alive in the black flakes
+        float ember=smoothstep(.68,.86,fbm(p*120.+vec2(0.,time*.5)));
+        col+=vec3(1.3,.24,.02)*ember*flick*smoothstep(.12,.25,a);
       }
       gl_FragColor=vec4(col,1.);
     }`;
@@ -154,16 +155,16 @@ const Fire = (() => { try {
     void main(){
       vec2 q=vec2(uv.x,1.-uv.y);
       float n=fbm(vec2(uv.x*16.,uv.y*11.-time*3.4)), m=fbm(vec2(uv.x*34.+7.,uv.y*26.-time*6.5));
-      vec2 from=uv+vec2((n-.5)*.007+(m-.5)*.003,-.0028-.0016*n);
+      vec2 from=uv+vec2((n-.5)*.0042+(m-.5)*.0018,-.0028-.0016*n);
       vec4 old=texture2D(prev,from);
-      float f=max(old.r-(.013+.050*m*m),0.);
-      float smoke=old.g*.986;
+      float f=max(old.r-(.030+.070*m*m),0.);
+      float smoke=old.g*.984;
       vec2 s=(q-box.xy)/box.zw;
       if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.){
         float a=texture2D(burn,s).r*${LIFE.toFixed(1)};
-        float on=step(.004,a)*(1.-smoothstep(.18,.6,a));
-        float tongue=smoothstep(.38,.72,fbm(s*vec2(34.,14.)+vec2(sin(time*2.3),time*1.3)));
-        f=max(f,on*(.16+.95*tongue));
+        float on=step(.004,a)*(1.-smoothstep(.14,.34,a));
+        float tongue=smoothstep(.56,.70,fbm(s*vec2(15.,9.)+vec2(sin(time*1.7)*.6,time*.9)));
+        f=max(f,on*(.18+1.35*tongue));
         smoke=max(smoke,on*.22);
       }
       if(finger.z>0.){ // the match under your finger
@@ -186,7 +187,7 @@ const Fire = (() => { try {
       hot=mix(hot,vec3(1.0,.95,.72),smoothstep(.72,.98,f));
       float cover=smoothstep(.03,.55,f)*.82;
       float smoke=c.g*(1.-smoothstep(.02,.2,f));
-      vec3 col=hot*cover+vec3(.30,.08,.01)*halo*.55+vec3(.09,.08,.085)*smoke*.6;
+      vec3 col=hot*cover+vec3(.55,.24,.04)*halo*.7+vec3(.09,.08,.085)*smoke*.6;
       gl_FragColor=vec4(col,clamp(cover+smoke*.45,0.,1.));
     }`;
 
@@ -247,7 +248,7 @@ const Fire = (() => { try {
   function draw(time, dt, finger) {
     upload();
     const box = [rect.x, rect.y, rect.w, rect.h], t = time % 500;
-    glowNow += (Math.min(.75, lit.length / 2600) * (.85 + .15 * Math.sin(t * 17) * Math.sin(t * 7)) - glowNow) * .15;
+    glowNow += (Math.min(.75, Math.sqrt(lit.length) / 55) * (.85 + .15 * Math.sin(t * 17) * Math.sin(t * 7)) - glowNow) * .15;
     // flames move at the same speed whatever the frame rate
     owed = Math.min(5, owed + dt * 120);
     gl.disable(gl.BLEND); gl.viewport(0, 0, 360, 640); gl.useProgram(rise.p);

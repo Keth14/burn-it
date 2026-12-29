@@ -5,7 +5,7 @@ The text you keep rereading. Set fire to it.
 **Try it: https://keth14.github.io/burn-it/**
 
 - Use a screenshot, write the words yourself, or start with the made-up chat.
-- Press and hold the paper: it catches from that exact spot, climbs, curls into char and drifts off as ash.
+- Press and hold the paper: it catches from that exact spot, creeps along as a thin glowing edge with small flames, and drops flakes of ash.
 - Pick your flame: kitchen, long or wax match; pocket, candle or flip-top lighter.
 - Or crumple the page and throw it: away (into the bin, if you can), off either side, or at the glass. Set power and angle, or just flick.
 - Every burn is filmed with its crackle. Save the video when it is gone.
