@@ -44,8 +44,7 @@ function spawn(dt, activity) {
   if (!activity) return;
   for (const s of engine.hotSpots(Math.min(5, Math.ceil(activity / 320)))) {
     if (Math.random() > dt * 4) continue;
-    const ash = s.age > .3 && Math.random() < .75;
-    bits.push({ ash, x: s.x * W, y: s.y * H, vx: (Math.random() - .5) * 90, vy: ash ? 20 + Math.random() * 90 : -160 - Math.random() * 380, life: 0, max: ash ? 2.4 + Math.random() * 2.6 : .7 + Math.random() * 1.5, r: ash ? 3 + Math.random() * 6 : 1.2 + Math.random() * 2, a: Math.random() * TAU, spin: (Math.random() - .5) * 6, shape: [0, 1, 2, 3, 4].map(() => .5 + Math.random() * .7) });
+    bits.push({ ash: false, x: s.x * W, y: s.y * H, vx: (Math.random() - .5) * 90, vy: -160 - Math.random() * 300, life: 0, max: .6 + Math.random() * 1.1, r: 1.2 + Math.random() * 2, a: Math.random() * TAU, spin: 0, shape: [1, 1, 1, 1, 1] });
   }
   if (bits.length > 520) bits.splice(0, bits.length - 520);
 }
@@ -129,8 +128,8 @@ $('#save').addEventListener('click', () => {
 $('#share').addEventListener('click', () => navigator.share({ files: [lastFile] }).catch(() => {}));
 
 /* ---------- choosing what to burn ---------- */
-function put(canvas) { fresh(); sheet = canvas; engine.load(canvas); Toss.load(canvas); }
-$('#again').addEventListener('click', () => { fresh(); engine.reset(); Toss.reset(); });
+function put(canvas) { fresh(); sheet = canvas; engine.load(canvas); Ash.reset(engine.rect); Toss.load(canvas); }
+$('#again').addEventListener('click', () => { fresh(); engine.reset(); Ash.reset(engine.rect); Toss.reset(); });
 $('#file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
@@ -174,7 +173,7 @@ for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('cl
   $('#stage').toggleAttribute('hidden', toss); $('#arena').hidden = !toss; $('#tray').hidden = toss; $('#play').hidden = !toss;
   if (toss) {
     try { Toss.open(sheet || (sheet = Paper.chat())); } catch (err) { console.warn(err); say('The 3D room could not start on this phone.', 0); }
-  } else { Toss.close(); engine.reset(); last = performance.now(); }
+  } else { Toss.close(); engine.reset(); Ash.reset(engine.rect); last = performance.now(); }
 });
 
 /* ---------- frame ---------- */
@@ -202,14 +201,16 @@ function frame(now) {
   ctx.drawImage(engine.canvas, 0, 0, W, H);
   if (flameAt[2]) Tools.draw(ctx, tool, flameAt[0] * W, flameAt[1] * H);
   const activity = engine.burning;
-  spawn(dt, activity); drawBits(dt, time);
+  spawn(dt, activity);
+  for (const p of engine.ashes()) Ash.add(p.x * W, p.y * H);
+  Ash.draw(ctx, dt, time); drawBits(dt, time);
   if (audio) {
     audio.level.gain.setTargetAtTime(Math.min(.7, activity / 2500) + (finger ? .08 : 0), audio.ac.currentTime, .15);
     crackleDue += dt * Math.min(38, activity / 90);
     while (crackleDue >= 1) { crackleDue -= 1; crackle(.5); }
   }
   words('Burn it.', 150, 92, started ? clamp(1 - (now - started) / 900) : 1);
-  if (!goneAt && engine.done) { goneAt = now; finger = null; }
+  if (!goneAt && engine.done && !Ash.falling) { goneAt = now; finger = null; }
   if (goneAt) {
     const t = (now - goneAt) / 1000;
     words('Gone.', 900, 170, clamp((t - .7) / 1.2));
@@ -222,4 +223,4 @@ function frame(now) {
 if (!engine) {
   $('#status').textContent = `This phone could not start the fire. ${problem || 'WebGL is not available.'} Try Chrome or Safari.`;
   document.querySelectorAll('#bar button, #bar .btn').forEach(b => { b.disabled = true; b.classList.add('off'); });
-} else { sheet = Paper.chat(); engine.load(sheet); requestAnimationFrame(frame); }
+} else { sheet = Paper.chat(); engine.load(sheet); Ash.reset(engine.rect); requestAnimationFrame(frame); }

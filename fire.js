@@ -18,7 +18,7 @@ const Fire = (() => { try {
   }
   function reset() {
     heat = new Float32Array(gw * gh); age = new Float32Array(gw * gh); tough = new Float32Array(gw * gh); data = new Uint8Array(gw * gh * 4);
-    lit = []; burnt = 0;
+    lit = []; burnt = 0; shed = [];
     const seed = Math.random() * 100;
     for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
       const i = y * gw + x, n = .55 * noise(x / 22, y / 22, seed) + .3 * noise(x / 8, y / 8, seed + 1) + .15 * noise(x / 3, y / 3, seed + 2);
@@ -42,7 +42,7 @@ const Fire = (() => { try {
     dirty = true;
     return caught;
   }
-  let dirty = true, carry = 0;
+  let dirty = true, carry = 0, shed = [];
   function step(dt) {
     carry = Math.min(.5, carry + dt * 1.7); // burn clock: slow enough to watch the edge travel
     while (carry >= 1 / 60) {
@@ -50,6 +50,7 @@ const Fire = (() => { try {
       const n = lit.length, spread = 1 / 60 * 17;
       for (let k = 0; k < n; k++) {
         const i = lit[k]; age[i] += 1 / 60;
+        if (age[i] >= .4 && age[i] < .4 + 1 / 60 && Math.random() < .011) shed.push(i); // this bit turns to ash
         if (age[i] < .06 || age[i] > 1.5) continue;
         const x = i % gw, y = i / gw | 0;
         // flames lick upward, so it climbs faster than it creeps down
@@ -281,8 +282,10 @@ const Fire = (() => { try {
     }
     return out;
   }
+  // fibres that have just turned to ash, in 0..1 screen coordinates
+  function ashes() { const out = shed.map(i => ({ x: rect.x + (i % gw) / gw * rect.w, y: rect.y + (i / gw | 0) / gh * rect.h })); shed = []; return out; }
   return {
-    canvas: cv, load, reset: () => load(face), step, touch, draw, hotSpots,
+    canvas: cv, ashes, load, reset: () => load(face), step, touch, draw, hotSpots,
     get rect() { return rect; }, get burning() { return lit.length; }, get progress() { return burnt / age.length; },
     get done() { return burnt / age.length > .995 && !lit.length; }
   };
