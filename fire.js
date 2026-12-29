@@ -163,14 +163,16 @@ precision mediump float;
       float n=fbm(vec2(uv.x*16.,uv.y*11.-time*3.4)), m=fbm(vec2(uv.x*34.+7.,uv.y*26.-time*6.5));
       vec2 from=uv+vec2((n-.5)*.0042+(m-.5)*.0018,-.0028-.0016*n);
       vec4 old=texture2D(prev,from);
-      float f=max(old.r-(.030+.070*m*m),0.);
+      float f=max(old.r-(.050+.085*m*m),0.);
       float smoke=old.g*.984;
       vec2 s=(q-box.xy)/box.zw;
       if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.){
         float a=texture2D(burn,s).r*${LIFE.toFixed(1)};
         float on=step(.004,a)*(1.-smoothstep(.14,.34,a));
         float tongue=smoothstep(.56,.70,fbm(s*vec2(15.,9.)+vec2(sin(time*1.7)*.6,time*.9)));
-        f=max(f,on*(.18+1.35*tongue));
+        // flames flare up here and there, then die back to a bare glowing edge
+        float gate=smoothstep(.53,.66,noise(s*vec2(7.,5.)+vec2(time*.9,-time*.7)));
+        f=max(f,on*tongue*gate*1.15);
         smoke=max(smoke,on*.22);
       }
       if(finger.z>0.){ // the match under your finger
