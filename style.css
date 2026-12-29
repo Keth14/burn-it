@@ -1,0 +1,27 @@
+@font-face{font-family:BISerif;src:url(fonts/serif.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:BISerif;src:url(fonts/serif-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:BISans;src:url(fonts/sans.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#08060a;--ink:#f4ece2;--soft:#b9aea6;--hot:#ff8a3d}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);font:400 16px/1.45 BISans,system-ui,sans-serif;overscroll-behavior:none}
+body{min-height:100vh;min-height:100dvh}
+#stage{display:block;width:100%;height:calc(100vh - 78px);height:calc(100dvh - 78px - env(safe-area-inset-bottom));object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:12px 6px max(14px,env(safe-area-inset-bottom))}
+button,.btn{font:inherit;font-size:.86rem;color:var(--ink);background:#1a1418;border:1px solid #ffffff2e;border-radius:999px;padding:12px 13px;min-height:46px;cursor:pointer;white-space:nowrap}
+.main{background:var(--hot);border-color:var(--hot);color:#1d0900;font-weight:700}
+button:disabled,.btn.off{opacity:.5;pointer-events:none}
+:focus-visible{outline:3px solid #ffd08a;outline-offset:2px}
+dialog{margin:auto;width:min(92vw,420px);background:#150f12;color:var(--ink);border:1px solid #ffffff26;border-radius:22px;padding:16px}
+dialog::backdrop{background:#000b}
+textarea{width:100%;font:italic 1.5rem/1.35 BISerif,Georgia,serif;color:#2a1b14;background:#efe6d3;border:0;border-radius:10px;padding:14px;resize:none}
+dialog div{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#status{position:fixed;left:16px;right:16px;bottom:82px;text-align:center;font-size:.9rem;pointer-events:none;text-shadow:0 1px 6px #000}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#light:focus-visible{width:auto;height:auto;clip-path:none;top:12px;left:12px;z-index:2}
+main{max-width:460px;margin:0 auto;padding:40px 20px;display:flex;flex-direction:column;gap:14px}
+h1{font:italic 2.6rem/1.1 BISerif,Georgia,serif}
+a{color:var(--soft)}
+#privacy{position:fixed;top:max(10px,env(safe-area-inset-top));right:14px;font-size:.75rem;opacity:.7;padding:8px}
+/* once it's gone, make room for saving */
+#bar:has(#save:not([hidden])) label.btn,#bar:has(#save:not([hidden])) #write{display:none}
