@@ -82,7 +82,12 @@ const Fire = (() => { try {
     const loc = {};
     return { p, u: n => n in loc ? loc[n] : (loc[n] = gl.getUniformLocation(p, n)) };
   }
-  const NOISE = `precision mediump float;
+  const NOISE = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+
     float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
     float fbm(vec2 p){return .55*noise(p)+.3*noise(p*2.1)+.15*noise(p*4.3);}`;
@@ -174,7 +179,12 @@ const Fire = (() => { try {
       }
       gl_FragColor=vec4(f,max(smoke-.002,0.),0.,1.);
     }`;
-  const glowF = `precision mediump float; varying vec2 uv; uniform sampler2D flame;
+  const glowF = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+ varying vec2 uv; uniform sampler2D flame;
     void main(){
       vec2 px=vec2(1./360.,1./640.);
       vec4 c=texture2D(flame,uv);

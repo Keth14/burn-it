@@ -31,7 +31,7 @@ const Ash = (() => {
     const big = Math.random() < .09;
     flakes.push({ x, y, s: big ? 52 + Math.random() * 40 : 14 + Math.random() * 28, img: sprites[Math.random() * sprites.length | 0],
       a: Math.random() * TAU, flip: Math.random() * TAU, spin: (Math.random() - .5) * 3, roll: 2 + Math.random() * 5,
-      hang: .25 + Math.random() * (big ? 1.8 : 1), t: 0, vx: (Math.random() - .5) * 50, vy: 0, fall: big ? 190 : 260 + Math.random() * 130 });
+      vx: (Math.random() - .5) * 50, vy: 60 + Math.random() * 60, fall: big ? 190 : 260 + Math.random() * 130 });
   }
   function put(c, f, sq) {
     c.save(); c.translate(f.x, f.y); c.rotate(f.a); c.scale(1, sq); c.drawImage(f.img, -f.s / 2, -f.s / 2, f.s, f.s); c.restore();
@@ -47,15 +47,6 @@ const Ash = (() => {
   function draw(ctx, dt, time) {
     ctx.drawImage(pile, 0, 0);
     flakes = flakes.filter(f => {
-      f.t += dt;
-      let sq;
-      if (f.t < f.hang) { // still holding on: darkens in, curls and trembles
-        const k = f.t / f.hang; sq = 1 - .45 * k;
-        f.y += dt * 6; f.a += Math.sin(time * 9 + f.flip) * dt * .5 * k;
-        ctx.globalAlpha = Math.min(1, f.t * 5); put(ctx, f, sq);
-        ctx.globalAlpha = (1 - k) * .8; ctx.fillStyle = '#ff7a1f'; ctx.fillRect(f.x - f.s * .25, f.y + f.s * .2, f.s * .5, 3); ctx.globalAlpha = 1;
-        return true;
-      }
       f.flip += f.roll * dt; f.a += f.spin * dt;
       f.vy = Math.min(f.fall, f.vy + 420 * dt);
       const lift = Math.cos(f.flip); // paper ash rocks and side-slips as it drops

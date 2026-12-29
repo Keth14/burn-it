@@ -7,7 +7,7 @@ The text you keep rereading. Set fire to it.
 - Use a screenshot, write the words yourself, or start with the made-up chat.
 - Press and hold the paper: it catches from that exact spot, creeps along as a thin glowing edge with small flames, and drops flakes of ash.
 - Pick your flame: kitchen, long or wax match; pocket, candle or flip-top lighter.
-- Or crumple the page and throw it: away (into the bin, if you can), off either side, or at the glass. Set power and angle, or just flick.
+- Or crumple it into a ball and play: flick it, or pull back and let go. Sink it in the bin, fling it off the screen, or smash it into the glass.
 - Every burn is filmed with its crackle. Save the video when it is gone.
 
 Everything stays on your device. Burning a picture here does not delete the original from your phone.

@@ -35,25 +35,14 @@ button[aria-pressed=true]{background:#f4ece2;border-color:#f4ece2;color:#140d10;
 #tray{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:8px 8px 0;width:100%;max-width:520px;margin:0 auto}
 #tray button{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:14px;padding:5px 2px 6px;font-size:.64rem;line-height:1.2;white-space:normal;min-width:0}
 #tray canvas{width:44px;height:44px;max-width:100%}
-#play{height:214px;padding:8px 12px 0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center}
-#aim{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;width:100%;max-width:520px}
-.dirs{grid-column:1/-1;display:flex;gap:5px}
-.dirs button{flex:1 1 auto;padding:8px 6px;min-height:40px;font-size:.8rem}
-#aim label{font-size:.8rem;color:var(--soft)}
-#aim output{float:right;color:var(--ink)}
-input[type=range]{width:100%;height:32px;accent-color:var(--hot)}
-#throw{grid-column:1/-1}
-.after{display:flex;gap:8px}
+#score{position:absolute;top:8px;left:0;right:0;text-align:center;font:italic 2.6rem BISerif,Georgia,serif;pointer-events:none;text-shadow:0 2px 12px #000}
 @media (orientation:landscape) and (max-height:600px){
   body{display:grid;grid-template-columns:1fr minmax(260px,34vw);grid-template-rows:auto 1fr}
   #view{grid-column:1;grid-row:1/-1}
   #modes{grid-column:2;grid-row:1}
   #side{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;min-height:0}
-  .dirs{display:grid;grid-template-columns:1fr 1fr}
-  #aim{gap:6px 10px}
   #side button,#side .btn{min-height:40px;padding-top:8px;padding-bottom:8px}
   #tray{grid-template-columns:repeat(3,1fr)}
-  #play{height:auto}
   #bar{flex-wrap:wrap}
   #privacy{right:auto;left:8px}
   #status{right:36vw}

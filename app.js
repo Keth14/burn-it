@@ -170,7 +170,7 @@ for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('cl
   mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b));
   const toss = mode === 'toss';
   fresh(); finger = null; if (audio) audio.level.gain.value = 0;
-  $('#stage').toggleAttribute('hidden', toss); $('#arena').hidden = !toss; $('#tray').hidden = toss; $('#play').hidden = !toss;
+  $('#stage').toggleAttribute('hidden', toss); $('#arena').hidden = !toss; $('#tray').hidden = toss;
   if (toss) {
     try { Toss.open(sheet || (sheet = Paper.chat())); } catch (err) { console.warn(err); say('The 3D room could not start on this phone.', 0); }
   } else { Toss.close(); engine.reset(); Ash.reset(engine.rect); last = performance.now(); }
