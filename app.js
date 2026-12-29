@@ -79,7 +79,7 @@ function onSheet(p) { const q = engine.rect; return { u: (p.x - q.x) / q.w, v: (
 cv.addEventListener('pointerdown', e => {
   if (!engine || goneAt) return;
   finger = point(e); finger.since = performance.now(); cv.setPointerCapture(e.pointerId);
-  const s = onSheet(finger); // a quick tap lights it too
+  const s = onSheet(tip(finger)); // a quick tap lights it too
   if (!goneAt && s.u >= 0 && s.u <= 1 && s.v >= 0 && s.v <= 1 && engine.touch(s.u, s.v, 1.4)) begin();
   try { initAudio(); hiss(); } catch (err) { console.warn(err); }
 });
@@ -129,8 +129,8 @@ $('#save').addEventListener('click', () => {
 $('#share').addEventListener('click', () => navigator.share({ files: [lastFile] }).catch(() => {}));
 
 /* ---------- choosing what to burn ---------- */
-function put(canvas) { fresh(); engine.load(canvas); }
-$('#again').addEventListener('click', () => { fresh(); engine.reset(); });
+function put(canvas) { fresh(); sheet = canvas; engine.load(canvas); Toss.load(canvas); }
+$('#again').addEventListener('click', () => { fresh(); engine.reset(); Toss.reset(); });
 $('#file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
@@ -146,6 +146,37 @@ $('#pad').addEventListener('close', async () => {
   put(Paper.note(text)); $('#words').value = '';
 });
 
+/* ---------- matches and lighters ---------- */
+let tool = Tools.list[3], sheet = null;
+for (const t of Tools.list) {
+  const b = document.createElement('button'), c = document.createElement('canvas');
+  c.width = c.height = 132; const g = c.getContext('2d');
+  if (t.kind === 'match') { g.translate(46, 30); g.rotate(-.7); g.scale(1.25, 1.25); } // show the head, not a hairline
+  else { g.translate(t.id === 'flip' ? 52 : t.id === 'candle' ? 72 : 56, 8); g.scale(.21, .21); }
+  g.drawImage(t.sprite, -140, -30);
+  b.append(c, t.name); b.setAttribute('aria-pressed', t === tool);
+  b.addEventListener('click', () => {
+    tool = t; [...$('#tray').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    try { initAudio(); hiss(); } catch {}
+  });
+  $('#tray').append(b);
+}
+// the finger holds the handle, the flame sits up and to the left of it
+const tip = p => ({ x: p.x - 90 / W, y: p.y - 150 / H });
+
+/* ---------- modes ---------- */
+let mode = 'burn';
+for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => {
+  if (b.dataset.mode === mode) return;
+  mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const toss = mode === 'toss';
+  fresh(); finger = null; if (audio) audio.level.gain.value = 0;
+  $('#stage').toggleAttribute('hidden', toss); $('#arena').hidden = !toss; $('#tray').hidden = toss; $('#play').hidden = !toss;
+  if (toss) {
+    try { Toss.open(sheet || (sheet = Paper.chat())); } catch (err) { console.warn(err); say('The 3D room could not start on this phone.', 0); }
+  } else { Toss.close(); engine.reset(); last = performance.now(); }
+});
+
 /* ---------- frame ---------- */
 let last = performance.now(), crackleDue = 0;
 function words(s, y, size, alpha, colour = '#f4ece2') {
@@ -154,23 +185,22 @@ function words(s, y, size, alpha, colour = '#f4ece2') {
   ctx.font = `italic ${size}px BISerif, Georgia, serif`; ctx.shadowColor = '#000'; ctx.shadowBlur = 24; ctx.fillText(s, W / 2, y); ctx.restore();
 }
 function frame(now) {
+  if (mode !== 'burn') { last = now; return requestAnimationFrame(frame); }
   const dt = Math.min(.1, Math.max(0, (now - last) / 1000)), time = now / 1000; last = now;
   let flameAt = [0, 0, 0];
   if (finger && !goneAt) {
-    flameAt = [finger.x, finger.y, 1];
-    const { u, v } = onSheet(finger);
+    const at = tip(finger);
+    flameAt = [at.x, at.y, tool.flame];
+    const { u, v } = onSheet(at);
     if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && engine.touch(u, v, dt * 14)) begin(); // catches even while dragging
   } else if (!started && now - hinted > 900) { // a lit match waits at the foot of the page
     const q = engine.rect;
-    flameAt = [q.x + q.w * .82, Math.min(.93, q.y + q.h + .032), .85];
+    flameAt = [q.x + q.w * .7, Math.min(.84, q.y + q.h + .012), tool.flame];
   }
   engine.step(dt);
   engine.draw(time, dt, flameAt);
   ctx.drawImage(engine.canvas, 0, 0, W, H);
-  if (!finger && !started && flameAt[2]) { // the match stick
-    ctx.save(); ctx.translate(flameAt[0] * W, flameAt[1] * H + 8); ctx.rotate(.5);
-    ctx.fillStyle = '#b98a58'; ctx.fillRect(-6, 0, 12, 108); ctx.fillStyle = '#3a130c'; ctx.beginPath(); ctx.ellipse(0, 0, 11, 17, 0, 0, TAU); ctx.fill(); ctx.restore();
-  }
+  if (flameAt[2]) Tools.draw(ctx, tool, flameAt[0] * W, flameAt[1] * H);
   const activity = engine.burning;
   spawn(dt, activity); drawBits(dt, time);
   if (audio) {
@@ -192,4 +222,4 @@ function frame(now) {
 if (!engine) {
   $('#status').textContent = `This phone could not start the fire. ${problem || 'WebGL is not available.'} Try Chrome or Safari.`;
   document.querySelectorAll('#bar button, #bar .btn').forEach(b => { b.disabled = true; b.classList.add('off'); });
-} else { engine.load(Paper.chat()); requestAnimationFrame(frame); }
+} else { sheet = Paper.chat(); engine.load(sheet); requestAnimationFrame(frame); }

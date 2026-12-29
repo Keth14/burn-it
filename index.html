@@ -11,12 +11,36 @@
 <meta property="og:description" content="The text you keep rereading. Gone.">
 <meta name="theme-color" content="#08060a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <h1 class="vh">Burn It</h1>
+<div id="modes" role="group" aria-label="What to do with it">
+  <button data-mode="burn" aria-pressed="true">Burn</button>
+  <button data-mode="toss" aria-pressed="false">Crumple &amp; throw</button>
+</div>
+<div id="view">
 <canvas id="stage" width="1080" height="1920" role="img" aria-label="A sheet of paper. Press and hold it to set it on fire."></canvas>
+<canvas id="arena" hidden role="img" aria-label="A paper ball in a room. Flick it, or use the throw controls."></canvas>
+</div>
 <button id="light" class="vh">Set it on fire</button>
+<div id="side">
+<div id="tray" role="group" aria-label="Matches and lighters"></div>
+<div id="play" hidden>
+  <button id="crumple" class="main">Crumple it</button>
+  <div id="aim" hidden>
+    <div class="dirs" role="group" aria-label="Direction">
+      <button data-dir="left" aria-pressed="false">&larr; Left</button>
+      <button data-dir="back" aria-pressed="true">Away</button>
+      <button data-dir="front" aria-pressed="false">At the glass</button>
+      <button data-dir="right" aria-pressed="false">Right &rarr;</button>
+    </div>
+    <label>Power <output id="powerOut">6</output><input id="power" type="range" min="1" max="10" value="6"></label>
+    <label>Angle <output id="angleOut">35°</output><input id="angle" type="range" min="5" max="75" value="35"></label>
+    <button id="throw" class="main">Throw</button>
+  </div>
+  <div class="after"><button id="retry" class="main" hidden>Throw again</button><button id="keepToss" hidden>Save video</button></div>
+</div>
 <nav id="bar">
   <label class="btn" tabindex="0">Screenshot<input id="file" type="file" accept="image/*" hidden></label>
   <button id="write">Write it</button>
@@ -24,6 +48,7 @@
   <button id="save" class="main" hidden>Save video</button>
   <button id="share" class="main" hidden>Send it</button>
 </nav>
+</div>
 <dialog id="pad" aria-label="Write what you want to burn">
   <form method="dialog">
     <textarea id="words" maxlength="220" rows="6" placeholder="Say it here"></textarea>
@@ -33,8 +58,11 @@
 <a id="privacy" href="privacy.html">Privacy</a>
 <p id="status" role="status"></p>
 <noscript>Burn It needs JavaScript.</noscript>
-<script src="paper.js?v=5"></script>
-<script src="fire.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="paper.js?v=10"></script>
+<script src="fire.js?v=10"></script>
+<script src="tools.js?v=10"></script>
+<script src="vendor/three.min.js"></script>
+<script src="toss.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
