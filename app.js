@@ -79,6 +79,8 @@ function onSheet(p) { const q = engine.rect; return { u: (p.x - q.x) / q.w, v: (
 cv.addEventListener('pointerdown', e => {
   if (!engine || goneAt) return;
   finger = point(e); finger.since = performance.now(); cv.setPointerCapture(e.pointerId);
+  const s = onSheet(finger); // a quick tap lights it too
+  if (!goneAt && s.u >= 0 && s.u <= 1 && s.v >= 0 && s.v <= 1 && engine.touch(s.u, s.v, 1.4)) begin();
   try { initAudio(); hiss(); } catch (err) { console.warn(err); }
 });
 cv.addEventListener('pointermove', e => { if (finger) Object.assign(finger, point(e)); });
@@ -157,7 +159,7 @@ function frame(now) {
   if (finger && !goneAt) {
     flameAt = [finger.x, finger.y, 1];
     const { u, v } = onSheet(finger);
-    if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && engine.touch(u, v, dt * 2.4)) begin();
+    if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && engine.touch(u, v, dt * 14)) begin(); // catches even while dragging
   } else if (!started && now - hinted > 900) { // a lit match waits at the foot of the page
     const q = engine.rect;
     flameAt = [q.x + q.w * .82, Math.min(.93, q.y + q.h + .032), .85];
